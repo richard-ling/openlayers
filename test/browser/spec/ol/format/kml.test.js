@@ -2203,7 +2203,42 @@ describe('ol.format.KML', function () {
           assert.strictEqual(f.get('capital'), 'London');
           assert.strictEqual(f.get('country').value, 'United-Kingdom');
           assert.strictEqual(f.get('country').displayName, 'Country');
+          assert.strictEqual(`${f.get('country')}`, 'United-Kingdom');
         });
+      });
+
+      it('can read ExtendedData with various Data element formats', function () {
+        const text =
+          '<kml xmlns="http://www.opengis.net/kml/2.2">' +
+          '  <Placemark xmlns="http://earth.google.com/kml/2.2">' +
+          '    <ExtendedData>' +
+          '      <Data><value>value1</value></Data>' +
+          '      <Data name="value"><value>value2</value></Data>' +
+          '      <Data name="name3"><displayName>displayName3</displayName><value>value3</value></Data>' +
+          '      <Data name="name4"><value>value4</value></Data>' +
+          '      <Data><displayName>displayName5</displayName><value>value5</value></Data>' +
+          '      <Data><value>value6</value></Data>' +
+          '    </ExtendedData>' +
+          '  </Placemark>' +
+          '</kml>';
+        const fs = format.readFeatures(text);
+        assert.lengthOf(fs, 1);
+        const f = fs[0];
+        assert.instanceOf(f, Feature);
+        const properties = f.getProperties();
+        assert.deepEqual(properties, {
+          'geometry': null,
+          'value': 'value2',
+          'name3': {
+            'value': 'value3',
+            'toString': properties.name3.toString,
+            'displayName': 'displayName3',
+          },
+          'name4': 'value4',
+          'displayName5': 'value5',
+          '': 'value6',
+        });
+        assert.strictEqual(`${properties.name3}`, 'value3');
       });
 
       describe('styles', function () {
