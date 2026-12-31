@@ -2183,8 +2183,10 @@ function dataParser(node, objectStack) {
     };
   } else if (name !== null) {
     featureObject[name] = value;
-  } else if (displayName) {
-    featureObject[displayName] = value;
+  } else {
+    // Allow values with neither a name nor displayName, for compatibility
+    // with Google Earth. Only the last one will be retained.
+    featureObject[displayName ?? ''] = value;
   }
 }
 
